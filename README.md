@@ -43,5 +43,6 @@ The runs and frames of the qualitative grid are listed in `SCENES` in `render_qu
 except where `CLIP_CENTER` says otherwise (candles: frame 1240). Ours (HDR) is displayed with the plain
 sRGB curve and no gain, like the camera's sRGB stream, not with the paper's 99th-percentile stretch.
 
-After re-rendering clips, bump the `?v=` suffix on the qualitative `poster`/`data-src` URLs in
-`index.html` so browsers that already cached the old videos download the new ones.
+Browsers (and GitHub Pages, `max-age=600`) cache files by URL. After changing a file, bump its `?v=`
+suffix in the HTML so visitors get the new version: `style.css?v=` / `*.js?v=` in both pages after a
+CSS/JS change, and the qualitative `poster`/`data-src` URLs in `index.html` after re-rendering clips.

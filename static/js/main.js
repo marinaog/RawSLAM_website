@@ -47,17 +47,14 @@
       }
     }
   });
-  // Dataset scene cards: per-scene download page once the dataset link is set,
-  // otherwise the download instructions on the getting-started page.
+  // Dataset scene cards: the scene's download page (falls back to the getting-started instructions).
+  const SL = window.RAWSLAM_SCENE_LINKS || {};
   document.querySelectorAll("[data-scene-dl]").forEach((el) => {
-    if (!L.dataset) return;
-    const tpl = window.RAWSLAM_SCENE_URL || "{dataset}/tree/main/{scene}";
-    el.href = tpl.split("{dataset}").join(L.dataset.replace(/\/+$/, "")).split("{scene}").join(el.dataset.sceneDl);
+    const url = SL[el.dataset.sceneDl];
+    if (!url) return;
+    el.href = url;
     el.target = "_blank";
     el.rel = "noopener";
-  });
-  document.querySelectorAll("[data-hf-repo]").forEach((el) => {
-    el.textContent = el.textContent.split("<org>/RawSLAM").join(window.RAWSLAM_HF_REPO || "<org>/RawSLAM");
   });
   document.querySelectorAll("[data-git-repo]").forEach((el) => {
     el.textContent = el.textContent.split("https://github.com/<org>/RawSLAM.git").join(window.RAWSLAM_GIT_REPO || "");

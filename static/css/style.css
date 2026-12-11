@@ -382,6 +382,7 @@ details.more > div { padding: 0 1rem 1rem; }
 .docs ul, .docs ol { padding-left: 1.3rem; }
 .docs table.results th, .docs table.results td { white-space: normal; text-align: left; }
 .docs table.results td code { white-space: nowrap; }
+.docs table.results td.dl { white-space: nowrap; }
 .tabs [role="tabpanel"][hidden] { display: none; }
 .tabs .seg { margin-bottom: .2rem; }
 .note-todo { border: 1px dashed var(--warm); color: var(--text-2); background: color-mix(in srgb, var(--warm) 8%, transparent); padding: .6rem .8rem; border-radius: 8px; font-size: .88rem; }

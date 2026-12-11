@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/style.css?v=4">
 </head>
 
 <body>
@@ -237,7 +237,7 @@
         </div>
         <div class="card reveal">
           <h4>What you download</h4>
-          <pre class="tree"><span class="c"># one self-contained folder per scene</span>
+          <pre class="tree"><span class="c"># one zip per scene, which unzips to</span>
 &lt;scene&gt;/
 ├── raw/              <span class="c"># 16-bit Bayer RAW frames (.dng)</span>
 ├── depth/            <span class="c"># depth aligned to the RAW frame</span>
@@ -250,6 +250,11 @@
           </p>
           <p class="small muted" style="margin-top:.6rem">
             Data loaders for MonoGS, SplaTAM, Gaussian SLAM, DROID-W and ORB-SLAM2 (TUM RGB-D style) are included.
+          </p>
+          <p class="small muted" style="margin-top:.6rem">
+            The scenes are split across two Hugging Face repositories:
+            <a href="https://huggingface.co/datasets/marinaog00/RawSLAM" target="_blank" rel="noopener">Part 1</a> (nine scenes) and
+            <a href="https://huggingface.co/datasets/marinaog002/rawslam2" target="_blank" rel="noopener">Part 2</a> (<code>candles</code>).
           </p>
           <div class="buttons" style="justify-content:flex-start;margin-top:.6rem">
             <a class="btn btn-primary" data-link="dataset"><span aria-hidden="true">🤗</span> Download</a>
@@ -445,9 +450,9 @@
 
   <div class="lightbox" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
 
-  <script src="static/js/config.js"></script>
-  <script src="static/js/main.js"></script>
-  <script src="static/js/video-compare.js"></script>
-  <script src="static/js/qualitative.js"></script>
+  <script src="static/js/config.js?v=4"></script>
+  <script src="static/js/main.js?v=4"></script>
+  <script src="static/js/video-compare.js?v=4"></script>
+  <script src="static/js/qualitative.js?v=4"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/style.css?v=4">
 </head>
 
 <body>
@@ -142,41 +142,52 @@ pip install submodules/hist-rasterization</pre>
 
         <!-- ------------------------------------------------------------ -->
         <h2 id="dataset">Download the dataset</h2>
-        <p>RawSLAM is hosted on Hugging Face. Download everything, or a single scene, into <code>datasets/rawslam/</code>:</p>
+        <p>RawSLAM is hosted on Hugging Face in two repositories, with one zip file per scene:
+          <a href="https://huggingface.co/datasets/marinaog00/RawSLAM" target="_blank" rel="noopener">Part 1</a> holds nine scenes and
+          <a href="https://huggingface.co/datasets/marinaog002/rawslam2" target="_blank" rel="noopener">Part 2</a> holds <code>candles</code>.
+          The table below links every scene's zip.</p>
         <div class="code-block">
           <div class="code-head"><span>Hugging Face CLI</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
-<pre data-hf-repo>pip install -U huggingface_hub
+<pre>pip install -U huggingface_hub
 
 <span class="c"># one scene (e.g. kitchen)</span>
-hf download <org>/RawSLAM --repo-type dataset --include "kitchen/*" --local-dir datasets/rawslam
+hf download marinaog00/RawSLAM kitchen2_light.zip --repo-type dataset --local-dir downloads
 
 <span class="c"># all ten scenes</span>
-hf download <org>/RawSLAM --repo-type dataset --local-dir datasets/rawslam</pre>
+hf download marinaog00/RawSLAM --repo-type dataset --include "*.zip" --local-dir downloads
+hf download marinaog002/rawslam2 candles.zip --repo-type dataset --local-dir downloads</pre>
         </div>
-        <p>With older versions of <code>huggingface_hub</code> the command is <code>huggingface-cli download</code> with the same arguments. From Python:</p>
+        <p>With older versions of <code>huggingface_hub</code> the command is <code>huggingface-cli download</code> with the same arguments.
+          Then unzip the scenes into <code>datasets/rawslam/</code> and rename the folders whose name differs from the scene:</p>
         <div class="code-block">
-          <div class="code-head"><span>Python</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
-<pre data-hf-repo>from huggingface_hub import snapshot_download
+          <div class="code-head"><span>Unzip and rename</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre>mkdir -p datasets/rawslam
+for z in downloads/*.zip; do unzip -q "$z" -d datasets/rawslam; done
 
-snapshot_download(repo_id="<org>/RawSLAM", repo_type="dataset",
-                  allow_patterns=["kitchen/*"], local_dir="datasets/rawslam")</pre>
+<span class="c"># only for the scenes you downloaded</span>
+cd datasets/rawslam
+mv bottles_light   bottles
+mv christmas_light christmas
+mv coat_rack2      coat_rack
+mv coffee_light    coffee
+mv kitchen2_light  kitchen
+cd ../..</pre>
         </div>
-        <p class="note-todo">Match these commands to how the scenes are packaged on Hugging Face (plain folders vs. one archive per scene; the paper says <code>extract.py</code> unzips the downloaded scene). Add the total download size per scene.</p>
         <p>The ten scenes:</p>
         <div class="table-wrap">
           <table class="results">
-            <thead><tr><th>Scene</th><th>Frames</th><th>Trajectory (m)</th><th>Characteristics</th></tr></thead>
+            <thead><tr><th>Scene</th><th>Frames</th><th>Trajectory (m)</th><th>Characteristics</th><th>Download</th></tr></thead>
             <tbody>
-              <tr><td><code>bottles</code></td><td>1937</td><td>16.09</td><td>Transparent objects</td></tr>
-              <tr><td><code>boxes</code></td><td>2025</td><td>18.20</td><td>Transparent objects</td></tr>
-              <tr><td><code>cabin</code></td><td>1679</td><td>17.63</td><td>Low texture &amp; bright spot light</td></tr>
-              <tr><td><code>candles</code></td><td>2100</td><td>11.36</td><td>Dark scene &amp; candle lights</td></tr>
-              <tr><td><code>christmas</code></td><td>1929</td><td>22.45</td><td>Artificial little lights</td></tr>
-              <tr><td><code>coat_rack</code></td><td>1911</td><td>15.66</td><td>High contrast</td></tr>
-              <tr><td><code>coffee</code></td><td>1916</td><td>23.85</td><td>High contrast &amp; reflections</td></tr>
-              <tr><td><code>kitchen</code></td><td>1805</td><td>33.20</td><td>Dark scene with backlighting</td></tr>
-              <tr><td><code>nerdy_robot</code></td><td>1723</td><td>28.82</td><td>Standard illumination</td></tr>
-              <tr><td><code>small_city</code></td><td>1581</td><td>18.82</td><td>Backlighting</td></tr>
+              <tr><td><code>bottles</code></td><td>1937</td><td>16.09</td><td>Transparent objects</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/bottles_light.zip" target="_blank" rel="noopener"><code>bottles_light.zip</code></a> · 5.3 GB · Part 1</td></tr>
+              <tr><td><code>boxes</code></td><td>2025</td><td>18.20</td><td>Transparent objects</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/boxes_light.zip" target="_blank" rel="noopener"><code>boxes_light.zip</code></a> · 5.6 GB · Part 1</td></tr>
+              <tr><td><code>cabin</code></td><td>1679</td><td>17.63</td><td>Low texture &amp; bright spot light</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/cabin_light.zip" target="_blank" rel="noopener"><code>cabin_light.zip</code></a> · 4.6 GB · Part 1</td></tr>
+              <tr><td><code>candles</code></td><td>2100</td><td>11.36</td><td>Dark scene &amp; candle lights</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog002/rawslam2/blob/main/candles.zip" target="_blank" rel="noopener"><code>candles.zip</code></a> · 6.8 GB · Part 2</td></tr>
+              <tr><td><code>christmas</code></td><td>1929</td><td>22.45</td><td>Artificial little lights</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/christmas_light.zip" target="_blank" rel="noopener"><code>christmas_light.zip</code></a> · 5.4 GB · Part 1</td></tr>
+              <tr><td><code>coat_rack</code></td><td>1911</td><td>15.66</td><td>High contrast</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/coat_rack2.zip" target="_blank" rel="noopener"><code>coat_rack2.zip</code></a> · 6.9 GB · Part 1</td></tr>
+              <tr><td><code>coffee</code></td><td>1916</td><td>23.85</td><td>High contrast &amp; reflections</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/coffee_light.zip" target="_blank" rel="noopener"><code>coffee_light.zip</code></a> · 5.1 GB · Part 1</td></tr>
+              <tr><td><code>kitchen</code></td><td>1805</td><td>33.20</td><td>Dark scene with backlighting</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/kitchen2_light.zip" target="_blank" rel="noopener"><code>kitchen2_light.zip</code></a> · 4.3 GB · Part 1</td></tr>
+              <tr><td><code>nerdy_robot</code></td><td>1723</td><td>28.82</td><td>Standard illumination</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/nerdy_robot_light.zip" target="_blank" rel="noopener"><code>nerdy_robot_light.zip</code></a> · 5.4 GB · Part 1</td></tr>
+              <tr><td><code>small_city</code></td><td>1581</td><td>18.82</td><td>Backlighting</td><td class="dl"><a href="https://huggingface.co/datasets/marinaog00/RawSLAM/blob/main/small_city.zip" target="_blank" rel="noopener"><code>small_city.zip</code></a> · 5.2 GB · Part 1</td></tr>
             </tbody>
           </table>
         </div>
@@ -311,7 +322,7 @@ python run.py configs/rawslam/kitchen/kitchen_raw_l1_logexp.yaml</pre></div>
         <h3>Other files</h3>
         <ul>
           <li><code>imu/&lt;frame&gt;.npy</code>: 7-D vector (relative time offset, 3-axis accelerometer, 3-axis gyroscope) captured within the frame's exposure window.</li>
-          <li><code>depth/</code>: depth aligned to the colour frame; metric depth = value / <code>depth_scale</code> (1000 in <code>my_dataset.yaml</code>, i.e. millimetres).</li>
+          <li><code>depth/</code>: 16-bit depth in millimetres, aligned to the colour frame (metres = value / 1000, the <code>depth_scale</code> in the configs; <code>my_dataset.yaml</code> stores the RealSense value, 0.001 m per unit).</li>
           <li><code>my_dataset.yaml</code>: RealSense factory intrinsics (fx, fy, cx, cy, distortion) and depth scale.</li>
           <li>HDR PNGs are normalised by 65535 and LDR PNGs by 255 at load time; no per-frame exposure normalisation is applied.</li>
         </ul>
@@ -352,7 +363,7 @@ python run.py configs/rawslam/kitchen/kitchen_raw_l1_logexp.yaml</pre></div>
     </div>
   </footer>
 
-  <script src="static/js/config.js"></script>
-  <script src="static/js/main.js"></script>
+  <script src="static/js/config.js?v=4"></script>
+  <script src="static/js/main.js?v=4"></script>
 </body>
 </html>
