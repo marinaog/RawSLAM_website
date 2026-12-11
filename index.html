@@ -113,7 +113,7 @@
           <img class="poster" src="static/videos/christmas/poster.jpg" alt="First frame of the fly-through">
           <canvas></canvas>
           <span class="tag left">LDR<span class="tag-extra"> pipeline · 8-bit input</span></span>
-          <span class="tag right">HDR<span class="tag-extra"> · linear radiance</span></span>
+          <span class="tag right">HDR<span class="tag-extra"> pipeline · 16-bit linear input</span></span>
           <div class="divider"><div class="handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
           <div class="overlay-msg"></div>
         </div>
@@ -329,12 +329,13 @@
             <tr><th>Method</th><th>ATE (cm) ↓</th><th>PSNR-µ (dB) ↑</th><th>PSNR (dB) ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>Depth L1 (cm) ↓</th></tr>
           </thead>
           <tbody>
-            <tr class="group"><td colspan="7">8-bit LDR input</td></tr>
+            <tr class="group"><td>8-bit LDR input</td><td colspan="6"></td></tr>
             <tr><td>SplaTAM <span class="fail">3 fail</span></td><td>89.29</td><td class="na">–</td><td>19.13</td><td>0.706</td><td>0.405</td><td>104.83</td></tr>
             <tr><td>Gaussian SLAM <span class="fail">1 fail</span></td><td>86.93</td><td class="na">–</td><td class="best">21.86</td><td class="best">0.803</td><td class="best">0.384</td><td class="best">55.46</td></tr>
             <tr><td>MonoGS</td><td>56.84</td><td class="na">–</td><td>18.36</td><td>0.483</td><td>0.569</td><td>154.72</td></tr>
             <tr class="ours"><td>Ours (LDR)</td><td class="best">25.97</td><td class="na">–</td><td>20.12</td><td>0.548</td><td>0.433</td><td>107.32</td></tr>
-            <tr class="group"><td colspan="7">16-bit linear HDR input</td></tr>
+            <tr class="spacer" aria-hidden="true"><td colspan="7"></td></tr>
+            <tr class="group"><td>16-bit linear HDR input</td><td colspan="6"></td></tr>
             <tr><td>Vanilla HDR (MonoGS)</td><td>49.43</td><td>20.96</td><td>17.33</td><td class="best">0.529</td><td>0.570</td><td>159.36</td></tr>
             <tr class="ours"><td>Ours (HDR)</td><td class="best">24.15</td><td class="best">22.96</td><td class="best">18.92</td><td>0.515</td><td class="best">0.450</td><td class="best">118.10</td></tr>
           </tbody>

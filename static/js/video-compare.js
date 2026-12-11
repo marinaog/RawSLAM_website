@@ -175,18 +175,11 @@ void main() {
         this.tagR.style.opacity = this.state.view === 1 ? "0" : "1";
         this.draw();
       }));
-      const setTag = () => {
-        this.tagR.innerHTML = this.state.linear
-          ? 'HDR<span class="tag-extra"> · linear radiance</span>'
-          : 'HDR<span class="tag-extra"> pipeline · 16-bit linear input</span>';
-      };
       this.modeBtns.forEach((b) => b.addEventListener("click", () => {
         this.state.linear = b.dataset.hdrmode === "linear" ? 1 : 0;
         this.modeBtns.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
-        setTag();
         this.draw();
       }));
-      setTag();
 
       const onExpo = () => {
         const ev = parseFloat(this.expo.value);
