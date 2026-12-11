@@ -32,7 +32,7 @@
   document.querySelectorAll("[data-link]").forEach((el) => {
     const url = L[el.dataset.link];
     if (url) {
-      el.href = url;
+      el.href = url + (el.dataset.linkHash || "");
       if (/^https?:/.test(url)) { el.target = "_blank"; el.rel = "noopener"; }
     } else {
       el.removeAttribute("href");
@@ -47,7 +47,7 @@
       }
     }
   });
-  // Dataset scene cards: the scene's download page (falls back to the getting-started instructions).
+  // Dataset scene cards: the scene's download page (static href = dataset part 1 as fallback).
   const SL = window.RAWSLAM_SCENE_LINKS || {};
   document.querySelectorAll("[data-scene-dl]").forEach((el) => {
     const url = SL[el.dataset.sceneDl];

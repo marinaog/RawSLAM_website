@@ -147,6 +147,8 @@ code, pre, kbd { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Me
 .btn .soon { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
 .btn.is-soon { opacity: .72; cursor: default; }
 .btn.is-soon:hover { transform: none; box-shadow: none; border-color: var(--border); }
+a.is-soon:not(.btn) { opacity: .6; cursor: default; text-decoration: none; }
+a.is-soon:not(.btn)::after { content: " (soon)"; font-size: .85em; }
 
 /* ---------------------------------------------------------------- sections */
 .section { padding: 4.5rem 0; }
