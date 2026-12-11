@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RawSLAM: Online HDR Gaussian SLAM from Linear Radiance</title>
+  <meta name="description" content="RawSLAM (3DV 2027): the first online Gaussian SLAM that tracks and maps directly on 16-bit linear HDR images, plus a real-world RAW SLAM dataset with OptiTrack ground truth.">
+  <meta name="keywords" content="SLAM, HDR, RAW, Gaussian Splatting, 3DGS, linear radiance, dataset, OptiTrack, 3DV">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RawSLAM: Online HDR Gaussian SLAM from Linear Radiance">
+  <meta property="og:description" content="Online Gaussian SLAM on 16-bit linear HDR input, and the RawSLAM dataset of RAW sequences with motion-capture ground truth.">
+  <meta property="og:image" content="static/images/og_image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23e11d48'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' text-anchor='middle' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("rawslam-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.classList.add("js");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+
+<body>
+  <!-- ================================================================ NAV -->
+  <nav class="navbar" aria-label="Main">
+    <div class="nav-inner">
+      <a class="nav-logo" href="#top">Raw<span>SLAM</span></a>
+      <button class="icon-btn hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#results">Results</a>
+        <a href="#code">Code &amp; data</a>
+        <a href="#citation">Citation</a>
+        <button class="icon-btn theme-toggle" aria-label="Toggle dark mode">
+          <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================================================================ HERO -->
+  <header class="hero" id="top">
+    <div class="container">
+      <span class="badge">3DV 2027</span>
+      <h1 class="hero-title"><span class="h">Raw</span>SLAM</h1>
+      <p class="hero-subtitle">Online HDR Gaussian SLAM from Linear Radiance</p>
+      <div class="authors">
+        <a href="https://scholar.google.com/citations?user=vg4rVmUAAAAJ&amp;hl=es" target="_blank" rel="noopener">Marina Orozco González</a>
+        <a href="https://scholar.google.es/citations?user=BNdMkI8AAAAJ&amp;hl=es" target="_blank" rel="noopener">Luis Merino</a>
+      </div>
+      <div class="affiliation"><a href="https://robotics.upo.es/" target="_blank" rel="noopener">Service Robotics Lab</a> · Universidad Pablo de Olavide</div>
+
+      <div class="buttons">
+        <a class="btn btn-primary" data-link="paper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          Paper
+        </a>
+        <a class="btn" data-link="code">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.6-2.67-.31-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.19.69.8.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          Code
+        </a>
+        <a class="btn" data-link="dataset">
+          <span aria-hidden="true" style="font-size:1.05rem;line-height:1">🤗</span>
+          Dataset
+        </a>
+        <a class="btn" href="getting-started.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Getting started
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================================================================ TEASER / VIDEO -->
+  <section class="section" id="overview" style="padding-top:2.2rem">
+    <div class="container">
+      <span class="eyebrow">Overview</span>
+      <h2 class="section-title">Novel view synthesis and post-capture processing</h2>
+      <p class="section-lead">
+        The HDR map stores linear scene radiance, so its novel views can be re-exposed and white-balanced after capture.
+        Compare novel views of our pipeline trained on <span class="ldr">8-bit LDR</span> and on <span class="hdr">16-bit linear HDR</span> input.
+      </p>
+      <div class="vcompare">
+        <div class="viewer-top">
+          <div class="seg" role="tablist" aria-label="Scene">
+            <button type="button" role="tab" aria-selected="true" data-scene="christmas"
+              data-src="static/videos/christmas/stack.mp4" data-src-webm="static/videos/christmas/stack.webm" data-poster="static/videos/christmas/poster.jpg" data-stops="12"
+              data-caption="<b>Christmas</b>, frames 901–1006: small artificial lights over a low-lit robot.">Christmas lights</button>
+            <button type="button" role="tab" aria-selected="false" data-scene="candles"
+              data-src="static/videos/candles/stack.mp4" data-src-webm="static/videos/candles/stack.webm" data-poster="static/videos/candles/poster.jpg" data-stops="12"
+              data-caption="<b>Candles</b>, frames 1063–1208: candle flames in an otherwise dark scene.">Candles</button>
+          </div>
+          <div class="seg" aria-label="View">
+            <button type="button" data-view="split" aria-pressed="true">Split</button>
+            <button type="button" data-view="ldr" aria-pressed="false">LDR</button>
+            <button type="button" data-view="hdr" aria-pressed="false">HDR</button>
+          </div>
+        </div>
+
+        <div class="viewer" tabindex="0" aria-label="Video comparison. Drag, or use the arrow keys, to move the divider. Space toggles playback.">
+          <img class="poster" src="static/videos/christmas/poster.jpg" alt="First frame of the fly-through">
+          <canvas></canvas>
+          <span class="tag left">LDR<span class="tag-extra"> pipeline · 8-bit input</span></span>
+          <span class="tag right">HDR<span class="tag-extra"> · linear radiance</span></span>
+          <div class="divider"><div class="handle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
+          <div class="overlay-msg"></div>
+        </div>
+
+        <div class="viewer-controls">
+          <button type="button" class="play-btn" aria-label="Pause">
+            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>
+          </button>
+          <div class="control grow">
+            <label for="vc-exposure">Virtual exposure</label>
+            <div class="control-row">
+              <input id="vc-exposure" type="range" min="-3.3219" max="3.3219" step="any" value="0" data-role="exposure">
+              <span class="readout" data-role="exposure-readout">×1.00</span>
+            </div>
+            <div class="presets">
+              <button type="button" data-k="0.5">×0.5</button><button type="button" data-k="1">×1</button><button type="button" data-k="2">×2</button><button type="button" data-k="4">×4</button><button type="button" data-k="6">×6</button>
+            </div>
+          </div>
+          <div class="control grow">
+            <label for="vc-wb">White balance</label>
+            <div class="control-row">
+              <input id="vc-wb" class="wb" type="range" min="-1" max="1" step="0.01" value="0" data-role="wb">
+              <span class="readout" data-role="wb-readout">Neutral</span>
+            </div>
+            <div class="presets">
+              <button type="button" data-role="reset">Reset</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="label">HDR display</span>
+            <div class="seg">
+              <button type="button" data-hdrmode="linear" aria-pressed="true">Linear radiance</button>
+              <button type="button" data-hdrmode="encoded" aria-pressed="false">Display-encoded</button>
+            </div>
+          </div>
+        </div>
+        <p class="caption" style="text-align:left;max-width:none">
+          <span data-role="scene-caption"></span>
+          Novel-view fly-through of two reconstructions of the same recording, rendered at the native 1080p resolution along a smoothed path through the estimated keyframe poses (2.5× slow motion).
+          <span class="ldr">Left</span>: our pipeline trained on the 8-bit LDR stream. <span class="hdr">Right</span>: our pipeline trained on the 16-bit linear HDR stream.
+          Drag the divider. Exposure and white balance multiply each render's stored values, as in Fig.&nbsp;1b of the paper
+          (the LDR render in its 8-bit encoding, the HDR render in linear radiance).
+          <b>Linear radiance</b> shows the HDR render without display encoding, as in the paper; <b>Display-encoded</b> applies a γ&nbsp;2.2 curve after the adjustment.
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="stat reveal"><span class="v">−51%</span><span class="l">ATE vs. a direct HDR port of MonoGS<br>(49.43 → 24.15 cm)</span></div>
+        <div class="stat reveal"><span class="v">−54%</span><span class="l">ATE on standard 8-bit input vs. MonoGS<br>(56.84 → 25.97 cm)</span></div>
+        <div class="stat reveal"><span class="v">5 → 0</span><span class="l">tracking failures when our module is plugged into SplaTAM, Gaussian SLAM and DROID-W</span></div>
+        <div class="stat reveal"><span class="v">18,606</span><span class="l">RAW frames in 10 sequences with OptiTrack ground truth</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ ABSTRACT -->
+  <section class="section section-alt" id="abstract">
+    <div class="container prose abstract reveal">
+      <h2 class="section-title">Abstract</h2>
+      <p>
+        Current dense visual SLAM systems rely almost exclusively on 8-bit tonemapped Low Dynamic Range (LDR) inputs,
+        limiting their robustness in extreme lighting where shadows and highlights trigger tracking drift and mapping collapse.
+        Conversely, existing raw and High Dynamic Range (HDR) reconstruction pipelines operate strictly offline. They depend on
+        Structure-from-Motion preprocessing and are not suited for large inter-frame motion. We present, to the best of our
+        knowledge, the first online Gaussian SLAM framework that tracks and maps directly on single-exposure 16-bit linear HDR imagery.
+        Our method rests on three core components: an architecture-agnostic HDR Gaussian Splatting module featuring an MLP-free
+        logarithmic parameterization of Gaussian color features; a Reinhard range-compressed photometric objective; and
+        structure-guided spatial gradient weighting. Combined, these components allow our approach to outperform a direct HDR
+        adaptation of MonoGS in both trajectory and reconstruction accuracy, while rendering natively in linear scene radiance for
+        post-rendering processing. The same formulation runs unchanged on standard 8-bit inputs, roughly halving the MonoGS
+        baseline error. Furthermore, our HDR Gaussian module transfers seamlessly to SplaTAM, Gaussian SLAM, and DROID-W,
+        eliminating all tracking failures these systems suffer on challenging illumination sequences. To enable this research,
+        we introduce RawSLAM: a dataset of 10 real-world indoor sequences featuring 16-bit RAW imagery, aligned depth, IMU
+        measurements, and external OptiTrack poses.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================================================================ DATASET -->
+  <section class="section" id="dataset">
+    <div class="container">
+      <span class="eyebrow">Benchmark</span>
+      <h2 class="section-title">The RawSLAM dataset</h2>
+      <p class="section-lead">
+        Ten handheld indoor sequences recorded to stress tracking and mapping under adversarial lighting:
+        unshielded light sources, deep shadows, backlighting, transparent and reflective surfaces, and low texture.
+        Every frame is kept as unprocessed RAW, with aligned depth, IMU and motion-capture ground truth.
+      </p>
+
+      <div class="stats" style="margin:0 0 2rem">
+        <div class="stat"><span class="v">10</span><span class="l">sequences, 1,581–2,100 frames each</span></div>
+        <div class="stat"><span class="v">18,606</span><span class="l">RAW Bayer frames, 1920×1080 at 30 fps</span></div>
+        <div class="stat"><span class="v">206 m</span><span class="l">of handheld camera trajectories</span></div>
+        <div class="stat"><span class="v">120 Hz</span><span class="l">OptiTrack ground truth (8 × Flex 13, ≈0.2 mm)</span></div>
+      </div>
+
+      <div class="scene-grid">
+        <a class="scene-card" data-scene-dl="bottles" href="getting-started.html#dataset" aria-label="Download the Bottles sequence"><img loading="lazy" src="static/images/scenes/bottles/thumb.webp" alt="Bottles scene"><div class="body"><div class="name">Bottles<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">Transparent objects</div><div class="nums">1937 frames · 16.1 m</div></div></a>
+        <a class="scene-card" data-scene-dl="boxes" href="getting-started.html#dataset" aria-label="Download the Boxes sequence"><img loading="lazy" src="static/images/scenes/boxes/thumb.webp" alt="Boxes scene"><div class="body"><div class="name">Boxes<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">Transparent objects</div><div class="nums">2025 frames · 18.2 m</div></div></a>
+        <a class="scene-card" data-scene-dl="cabin" href="getting-started.html#dataset" aria-label="Download the Cabin sequence"><img loading="lazy" src="static/images/scenes/cabin/thumb.webp" alt="Cabin scene"><div class="body"><div class="name">Cabin<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">Low texture &amp; bright spot light</div><div class="nums">1679 frames · 17.6 m</div></div></a>
+        <a class="scene-card" data-scene-dl="candles" href="getting-started.html#dataset" aria-label="Download the Candles sequence"><img loading="lazy" src="static/images/scenes/candles/thumb.webp" alt="Candles scene"><div class="body"><div class="name">Candles<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">Dark scene &amp; candle lights</div><div class="nums">2100 frames · 11.4 m</div></div></a>
+        <a class="scene-card" data-scene-dl="christmas" href="getting-started.html#dataset" aria-label="Download the Christmas sequence"><img loading="lazy" src="static/images/scenes/christmas/thumb.webp" alt="Christmas scene"><div class="body"><div class="name">Christmas<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">Artificial little lights</div><div class="nums">1929 frames · 22.5 m</div></div></a>
+        <a class="scene-card" data-scene-dl="coat_rack" href="getting-started.html#dataset" aria-label="Download the Coat rack sequence"><img loading="lazy" src="static/images/scenes/coat_rack/thumb.webp" alt="Coat rack scene"><div class="body"><div class="name">Coat rack<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">High contrast</div><div class="nums">1911 frames · 15.7 m</div></div></a>
+        <a class="scene-card" data-scene-dl="coffee" href="getting-started.html#dataset" aria-label="Download the Coffee sequence"><img loading="lazy" src="static/images/scenes/coffee/thumb.webp" alt="Coffee scene"><div class="body"><div class="name">Coffee<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">High contrast &amp; reflections</div><div class="nums">1916 frames · 23.9 m</div></div></a>
+        <a class="scene-card" data-scene-dl="kitchen" href="getting-started.html#dataset" aria-label="Download the Kitchen sequence"><img loading="lazy" src="static/images/scenes/kitchen/thumb.webp" alt="Kitchen scene"><div class="body"><div class="name">Kitchen<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">Dark scene with backlighting</div><div class="nums">1805 frames · 33.2 m</div></div></a>
+        <a class="scene-card" data-scene-dl="nerdy_robot" href="getting-started.html#dataset" aria-label="Download the Nerdy robot sequence"><img loading="lazy" src="static/images/scenes/nerdy_robot/thumb.webp" alt="Nerdy robot scene"><div class="body"><div class="name">Nerdy robot<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">Standard illumination</div><div class="nums">1723 frames · 28.8 m</div></div></a>
+        <a class="scene-card" data-scene-dl="small_city" href="getting-started.html#dataset" aria-label="Download the Small city sequence"><img loading="lazy" src="static/images/scenes/small_city/thumb.webp" alt="Small city scene"><div class="body"><div class="name">Small city<svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div><div class="desc">Backlighting</div><div class="nums">1581 frames · 18.8 m</div></div></a>
+      </div>
+
+      <div class="grid-2" style="margin-top:2.5rem">
+        <div class="card reveal">
+          <h4>Capture setup</h4>
+          <dl class="spec">
+            <dt>Sensor</dt><dd>Intel RealSense D435i (RGB, depth and IMU from one rigid package), handheld.</dd>
+            <dt>Images</dt><dd>Unprocessed Bayer RAW, 1920×1080 at 30&nbsp;fps, stored as 16-bit <code>.dng</code>.</dd>
+            <dt>Depth</dt><dd>Captured at 640×360 and aligned to the colour frame at capture time (<code>rs.align</code>), released pixel-aligned at 1920×1080.</dd>
+            <dt>IMU</dt><dd>Accelerometer + gyroscope; one 7-D sample (time offset, 3-axis acc., 3-axis gyro) per frame.</dd>
+            <dt>Ground truth</dt><dd>OptiTrack with eight Flex&nbsp;13 cameras at 120&nbsp;Hz (nominal accuracy ≈0.2&nbsp;mm), asymmetric marker constellation on the camera. Independent of the images, so poses are not biased by the lighting the dataset is designed to stress.</dd>
+          </dl>
+        </div>
+        <div class="card reveal">
+          <h4>What you download</h4>
+          <pre class="tree"><span class="c"># one self-contained folder per scene</span>
+&lt;scene&gt;/
+├── raw/              <span class="c"># 16-bit Bayer RAW frames (.dng)</span>
+├── depth/            <span class="c"># depth aligned to the RAW frame</span>
+├── imu/              <span class="c"># one .npy IMU sample per frame</span>
+├── groundtruth.txt   <span class="c"># frame_id t_ms x y z rx ry rz</span>
+└── my_dataset.yaml   <span class="c"># intrinsics + depth scale</span></pre>
+          <p class="small muted" style="margin-top:.9rem">
+            Only sensor data is distributed. The 16-bit linear <span class="hdr">HDR</span> and 8-bit <span class="ldr">LDR</span> streams used in the paper
+            are regenerated bit-exactly from the RAW frames with our <code>extract.py</code>, so you can also try other demosaicing or tone curves.
+          </p>
+          <p class="small muted" style="margin-top:.6rem">
+            Data loaders for MonoGS, SplaTAM, Gaussian SLAM, DROID-W and ORB-SLAM2 (TUM RGB-D style) are included.
+          </p>
+          <div class="buttons" style="justify-content:flex-start;margin-top:.6rem">
+            <a class="btn btn-primary" data-link="dataset"><span aria-hidden="true">🤗</span> Download</a>
+            <a class="btn" href="getting-started.html#dataset">How to download &amp; use</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================================================================ RESULTS -->
+  <section class="section" id="results">
+    <div class="container">
+      <span class="eyebrow">Evaluation</span>
+      <h2 class="section-title">Results</h2>
+
+      <h3 class="sub" id="qualitative-title" style="margin-top:0">Qualitative results</h3>
+      <p class="qual-hint">Swipe sideways to see all four columns.</p>
+      <div class="qual-scroll">
+        <div class="qual" id="qualitative">
+          <div class="qual-head" aria-hidden="true"><span></span><span>MonoGS (LDR)</span><span class="ldr">Ours (LDR)</span><span class="hdr">Ours (HDR)</span><span>GT</span></div>
+          <div class="qual-row">
+            <div class="qual-label">Bottles</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/bottles/poster.jpg?v=2" data-src="static/videos/qualitative/bottles/clip.mp4?v=2" data-src-webm="static/videos/qualitative/bottles/clip.webm?v=2" aria-label="Bottles: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Boxes</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/boxes/poster.jpg?v=2" data-src="static/videos/qualitative/boxes/clip.mp4?v=2" data-src-webm="static/videos/qualitative/boxes/clip.webm?v=2" aria-label="Boxes: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Cabin</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/cabin/poster.jpg?v=2" data-src="static/videos/qualitative/cabin/clip.mp4?v=2" data-src-webm="static/videos/qualitative/cabin/clip.webm?v=2" aria-label="Cabin: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Candles</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/candles/poster.jpg?v=2" data-src="static/videos/qualitative/candles/clip.mp4?v=2" data-src-webm="static/videos/qualitative/candles/clip.webm?v=2" aria-label="Candles: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Christmas</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/christmas/poster.jpg?v=2" data-src="static/videos/qualitative/christmas/clip.mp4?v=2" data-src-webm="static/videos/qualitative/christmas/clip.webm?v=2" aria-label="Christmas: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Coat rack</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/coat_rack/poster.jpg?v=2" data-src="static/videos/qualitative/coat_rack/clip.mp4?v=2" data-src-webm="static/videos/qualitative/coat_rack/clip.webm?v=2" aria-label="Coat rack: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Coffee</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/coffee/poster.jpg?v=2" data-src="static/videos/qualitative/coffee/clip.mp4?v=2" data-src-webm="static/videos/qualitative/coffee/clip.webm?v=2" aria-label="Coffee: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Kitchen</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/kitchen/poster.jpg?v=2" data-src="static/videos/qualitative/kitchen/clip.mp4?v=2" data-src-webm="static/videos/qualitative/kitchen/clip.webm?v=2" aria-label="Kitchen: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Nerdy robot</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/nerdy_robot/poster.jpg?v=2" data-src="static/videos/qualitative/nerdy_robot/clip.mp4?v=2" data-src-webm="static/videos/qualitative/nerdy_robot/clip.webm?v=2" aria-label="Nerdy robot: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+          <div class="qual-row">
+            <div class="qual-label">Small city</div>
+            <div class="qual-video"><video muted loop playsinline preload="none" poster="static/videos/qualitative/small_city/poster.jpg?v=2" data-src="static/videos/qualitative/small_city/clip.mp4?v=2" data-src-webm="static/videos/qualitative/small_city/clip.webm?v=2" aria-label="Small city: MonoGS (LDR), Ours (LDR), Ours (HDR) and ground truth"></video><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">
+        Three seconds of every sequence, played forwards and backwards.
+        Each model is rendered at its own estimated camera poses, at the 320×180 resolution used for training and evaluation.
+        Ours (HDR) is shown with the standard sRGB curve and no extra gain, the same encoding as the camera's 8-bit sRGB frames (GT),
+        so all four panels share one brightness scale. Click a row to pause it.
+      </p>
+
+      <h3 class="sub">Quantitative results</h3>
+      <p class="section-lead" style="margin-bottom:1.4rem">Means over the ten RawSLAM sequences and at least three runs. HDR rendering metrics are computed after tone-mapping; PSNR-µ is computed directly on linear radiance.</p>
+      <div class="table-wrap reveal">
+        <table class="results">
+          <thead>
+            <tr><th>Method</th><th>ATE (cm) ↓</th><th>PSNR-µ (dB) ↑</th><th>PSNR (dB) ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>Depth L1 (cm) ↓</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="7">8-bit LDR input</td></tr>
+            <tr><td>SplaTAM <span class="fail">3 fail</span></td><td>89.29</td><td class="na">–</td><td>19.13</td><td>0.706</td><td>0.405</td><td>104.83</td></tr>
+            <tr><td>Gaussian SLAM <span class="fail">1 fail</span></td><td>86.93</td><td class="na">–</td><td class="best">21.86</td><td class="best">0.803</td><td class="best">0.384</td><td class="best">55.46</td></tr>
+            <tr><td>MonoGS</td><td>56.84</td><td class="na">–</td><td>18.36</td><td>0.483</td><td>0.569</td><td>154.72</td></tr>
+            <tr class="ours"><td>Ours (LDR)</td><td class="best">25.97</td><td class="na">–</td><td>20.12</td><td>0.548</td><td>0.433</td><td>107.32</td></tr>
+            <tr class="group"><td colspan="7">16-bit linear HDR input</td></tr>
+            <tr><td>Vanilla HDR (MonoGS)</td><td>49.43</td><td>20.96</td><td>17.33</td><td class="best">0.529</td><td>0.570</td><td>159.36</td></tr>
+            <tr class="ours"><td>Ours (HDR)</td><td class="best">24.15</td><td class="best">22.96</td><td class="best">18.92</td><td>0.515</td><td class="best">0.450</td><td class="best">118.10</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Best per input type highlighted. “N fail” = scenes where all runs lost tracking; those systems' means cover only the remaining scenes. Vanilla HDR is MonoGS fed with HDR frames without our changes.</p>
+
+      <h3 class="sub">Plug-and-play across SLAM systems</h3>
+      <div class="table-wrap reveal">
+        <table class="results by-model">
+          <thead>
+            <tr><th>System</th><th>Input</th><th>ATE (cm) ↓</th><th>PSNR (dB) ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>PSNR-µ (dB) ↑</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="2">DROID-W</td><td>LDR <span class="fail">1 fail</span></td><td>16.30</td><td>18.56</td><td>0.533</td><td>0.529</td><td class="na">–</td></tr>
+            <tr><td>+ HDR module</td><td>16.46</td><td>15.99</td><td>0.421</td><td>0.612</td><td>19.43</td></tr>
+          </tbody>
+          <tbody>
+            <tr><td rowspan="2">Gaussian SLAM</td><td>LDR <span class="fail">1 fail</span></td><td>86.93</td><td>21.86</td><td>0.803</td><td>0.384</td><td class="na">–</td></tr>
+            <tr><td>+ HDR module</td><td>57.28</td><td>19.78</td><td>0.720</td><td>0.529</td><td>20.71</td></tr>
+          </tbody>
+          <tbody>
+            <tr><td rowspan="2">SplaTAM</td><td>LDR <span class="fail">3 fail</span></td><td>89.29</td><td>19.13</td><td>0.706</td><td>0.405</td><td class="na">–</td></tr>
+            <tr><td>+ HDR module</td><td>54.26</td><td>16.74</td><td>0.581</td><td>0.519</td><td>19.12</td></tr>
+          </tbody>
+          <tbody>
+            <tr><td rowspan="2">MonoGS</td><td>LDR</td><td>56.84</td><td>18.36</td><td>0.483</td><td>0.569</td><td class="na">–</td></tr>
+            <tr><td>+ HDR module</td><td>39.41</td><td>18.20</td><td>0.477</td><td>0.500</td><td>23.12</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">
+        “+ HDR module” runs each system on 16-bit linear input with our HDR Gaussian Splatting module only (log-space colours and bit-depth-aware rasterisation, without the Reinhard loss and gradient weighting of the full pipeline).
+        It removes every tracking failure and lowers ATE by 32–39% for the three Gaussian Splatting systems; the HDR means cover all ten scenes,
+        while the LDR means skip failed ones, so these gains are lower bounds.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================================================================ CODE & DATA -->
+  <section class="section" id="code">
+    <div class="container">
+      <span class="eyebrow">Resources</span>
+      <h2 class="section-title">Code &amp; data</h2>
+      <p class="section-lead">Everything needed to reproduce the paper: the dataset, the RAW→HDR/LDR extraction, the SLAM pipeline with its modified CUDA rasteriser, configuration files for every experiment, and Docker images.</p>
+      <div class="grid-3">
+        <div class="card res-card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.6-2.67-.31-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.19.69.8.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg></div>
+          <h4>Code</h4>
+          <p class="small muted">MonoGS-based RawSLAM pipeline, 16-bit rasteriser, evaluation and post-processing scripts, plus the HDR module ported to SplaTAM, Gaussian SLAM and DROID-W.</p>
+          <a class="btn" data-link="code">GitHub</a>
+        </div>
+        <div class="card res-card reveal">
+          <div class="ico"><span aria-hidden="true">🤗</span></div>
+          <h4>Dataset</h4>
+          <p class="small muted">Ten sequences of RAW frames, aligned depth, IMU, OptiTrack poses and intrinsics, plus a 30-frame toy sequence to try the pipeline in minutes.</p>
+          <a class="btn" data-link="dataset">Hugging Face</a>
+        </div>
+        <div class="card res-card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+          <h4>Getting started</h4>
+          <p class="small muted">Step-by-step guide: install with Docker or Conda, download a scene, extract the HDR and LDR streams, run SLAM, evaluate and re-expose the results.</p>
+          <a class="btn" href="getting-started.html">Read the guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ CITATION -->
+  <section class="section section-alt" id="citation">
+    <div class="container prose">
+      <h2 class="section-title">Citation</h2>
+      <p class="muted" style="text-align:center">If you use RawSLAM or its dataset, please cite:</p>
+      <div class="code-block">
+        <div class="code-head"><span>BibTeX</span>
+          <button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+        </div>
+<pre>@inproceedings{orozco2027rawslam,
+  title     = {{RawSLAM}: Online {HDR} Gaussian {SLAM} from Linear Radiance},
+  author    = {Orozco Gonz{\'a}lez, Marina and Merino, Luis},
+  booktitle = {International Conference on 3D Vision (3DV)},
+  year      = {2027}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <strong>RawSLAM</strong>
+        <div class="footer-links">
+          <a data-link="code">GitHub</a>
+          <a data-link="dataset">Dataset</a>
+          <a data-link="paper">Paper</a>
+          <a href="getting-started.html">Getting started</a>
+        </div>
+      </div>
+      <!-- TODO: funding / acknowledgements (project names, grant numbers, logos), as on the DB-TSDF page -->
+      <div class="footer-bottom">
+        <span>© 2026 Service Robotics Lab, Universidad Pablo de Olavide</span>
+        <span>Layout inspired by the <a href="https://robotics-upo.github.io/DB-TSDF/">DB-TSDF</a> and <a href="https://nerfies.github.io/">Nerfies</a> project pages.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
+
+  <script src="static/js/config.js"></script>
+  <script src="static/js/main.js"></script>
+  <script src="static/js/video-compare.js"></script>
+  <script src="static/js/qualitative.js"></script>
+</body>
+</html>

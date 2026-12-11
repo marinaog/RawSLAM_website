@@ -1,0 +1,11 @@
+{
+  "scene": "candles",
+  "white_level": 0.6047671937942501,
+  "log_stops": 12.0,
+  "fps": 30,
+  "frames": 704,
+  "width": 1280,
+  "height": 720,
+  "hdr_run": "short_1063_1208candles_raw_l1reinhard_logexp_max_grad_weight_ssimTrue_2",
+  "ldr_run": "short_1063_1208candles_srgb_l1reinhard_logexp_max_grad_weight_3"
+}

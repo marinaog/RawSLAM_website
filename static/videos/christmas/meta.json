@@ -1,0 +1,11 @@
+{
+  "scene": "christmas",
+  "white_level": 0.7369916242361058,
+  "log_stops": 12.0,
+  "fps": 30,
+  "frames": 520,
+  "width": 1280,
+  "height": 720,
+  "hdr_run": "short_901_1006christmas_raw_l1reinhard_logexp_max_grad_weight_ssimTrue",
+  "ldr_run": "short_901_1006christmas_srgb_l1reinhard_logexp_max_grad_weight"
+}

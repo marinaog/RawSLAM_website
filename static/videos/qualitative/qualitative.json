@@ -1,0 +1,250 @@
+{
+  "coffee": {
+    "paper_frame": 1551,
+    "frames": [
+      1506,
+      1595
+    ],
+    "runs": [
+      "coffee_srgb_l1_4",
+      "coffee_srgb_l1reinhard_logexp_max_grad_weight",
+      "coffee_raw_l1reinhard_logexp_max_grad_weight_ssimTrue_2"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 1.063,
+    "paper_p99_scale_unused": 1.434,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 0.0,
+      "gt": 0.0
+    }
+  },
+  "bottles": {
+    "paper_frame": 1686,
+    "frames": [
+      1641,
+      1730
+    ],
+    "runs": [
+      "bottles_srgb_l1",
+      "bottles_srgb_l1reinhard_logexp_max_grad_weight_4",
+      "bottles_raw_l1reinhard_logexp_max_grad_weight_ssimTrue"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 0.992,
+    "paper_p99_scale_unused": 0.98,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 25.35
+    }
+  },
+  "boxes": {
+    "paper_frame": 509,
+    "frames": [
+      464,
+      553
+    ],
+    "runs": [
+      "boxes_srgb_l1",
+      "boxes_srgb_l1reinhard_logexp_max_grad_weight",
+      "boxes_raw_l1reinhard_logexp_max_grad_weight_ssimTrue_2"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 0.926,
+    "paper_p99_scale_unused": 1.381,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 0.0,
+      "gt": 0.0
+    }
+  },
+  "cabin": {
+    "paper_frame": 1650,
+    "frames": [
+      1589,
+      1678
+    ],
+    "runs": [
+      "cabin_srgb_l1_2",
+      "cabin_srgb_l1reinhard_logexp_max_grad_weight_2",
+      "cabin_raw_l1reinhard_logexp_max_grad_weight_ssimTrue_3"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 1.037,
+    "paper_p99_scale_unused": 0.98,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 0.0,
+      "gt": 0.0
+    }
+  },
+  "candles": {
+    "paper_frame": 2076,
+    "frames": [
+      1195,
+      1284
+    ],
+    "runs": [
+      "candles_srgb_l1_2",
+      "candles_srgb_l1reinhard_logexp_max_grad_weight_2",
+      "candles_raw_l1reinhard_logexp_max_grad_weight_ssimTrue"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 1.078,
+    "paper_p99_scale_unused": 0.98,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 0.0,
+      "gt": 0.0
+    }
+  },
+  "christmas": {
+    "paper_frame": 1081,
+    "frames": [
+      1036,
+      1125
+    ],
+    "runs": [
+      "christmas_srgb_l1",
+      "christmas_srgb_l1reinhard_logexp_max_grad_weight_3",
+      "christmas_raw_l1reinhard_logexp_max_grad_weight_ssimTrue_2"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 1.088,
+    "paper_p99_scale_unused": 0.98,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 7.39
+    }
+  },
+  "coat_rack": {
+    "paper_frame": 1145,
+    "frames": [
+      1100,
+      1189
+    ],
+    "runs": [
+      "coat_rack_srgb_l1",
+      "coat_rack_srgb_l1reinhard_logexp_max_grad_weight_3",
+      "coat_rack_raw_l1reinhard_logexp_max_grad_weight_ssimTrue"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 1.015,
+    "paper_p99_scale_unused": 0.98,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 11.87,
+      "ldr": 22.65,
+      "hdr": 33.27,
+      "gt": 0.0
+    }
+  },
+  "kitchen": {
+    "paper_frame": 1788,
+    "frames": [
+      1716,
+      1805
+    ],
+    "runs": [
+      "kitchen_srgb_l1_2",
+      "kitchen_srgb_l1reinhard_logexp_max_grad_weight",
+      "kitchen_raw_l1reinhard_logexp_max_grad_weight_ssimTrue"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 1.195,
+    "paper_p99_scale_unused": 6.694,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 0.02,
+      "gt": 0.0
+    }
+  },
+  "nerdy_robot": {
+    "paper_frame": 1635,
+    "frames": [
+      1590,
+      1679
+    ],
+    "runs": [
+      "nerdy_robot_srgb_l1_nod1",
+      "nerdy_robot_srgb_l1reinhard_logexp_max_grad_weight_3",
+      "nerdy_robot_raw_l1reinhard_logexp_max_grad_weight_ssimTrue_3"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 1.014,
+    "paper_p99_scale_unused": 1.583,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 0.0,
+      "gt": 0.0
+    }
+  },
+  "small_city": {
+    "paper_frame": 1337,
+    "frames": [
+      1292,
+      1381
+    ],
+    "runs": [
+      "small_city_srgb_l1_3",
+      "small_city_srgb_l1reinhard_logexp_max_grad_weight_2",
+      "small_city_raw_l1reinhard_logexp_max_grad_weight_ssimTrue_2"
+    ],
+    "hdr_display": "srgb_curve(clip(linear, 0, 1)), no gain",
+    "gt_over_hdr_exposure": 0.979,
+    "paper_p99_scale_unused": 1.283,
+    "size": [
+      1280,
+      180
+    ],
+    "check_vs_figure_mae": {
+      "baseline": 0.0,
+      "ldr": 0.0,
+      "hdr": 0.0,
+      "gt": 0.0
+    }
+  }
+}

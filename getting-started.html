@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RawSLAM: Getting started</title>
+  <meta name="description" content="Install RawSLAM, download the RawSLAM dataset from Hugging Face, extract HDR and LDR streams from RAW, run and evaluate the SLAM pipeline.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23e11d48'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' text-anchor='middle' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("rawslam-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.classList.add("js");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+
+<body>
+  <nav class="navbar" aria-label="Main">
+    <div class="nav-inner">
+      <a class="nav-logo" href="index.html">Raw<span>SLAM</span></a>
+      <button class="icon-btn hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="nav-links">
+        <a href="index.html">Project page</a>
+        <a data-link="code">Code</a>
+        <a data-link="dataset">Dataset</a>
+        <a data-link="paper">Paper</a>
+        <button class="icon-btn theme-toggle" aria-label="Toggle dark mode">
+          <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="docs-layout">
+      <aside class="toc">
+        <nav aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+            <li><a href="#overview">What is released</a></li>
+            <li><a href="#requirements">Requirements</a></li>
+            <li><a href="#install">Installation</a></li>
+            <li><a href="#dataset">Download the dataset</a></li>
+            <li><a href="#extract">Extract HDR &amp; LDR</a></li>
+            <li><a href="#run">Run RawSLAM</a></li>
+            <li><a href="#outputs">Outputs &amp; evaluation</a></li>
+            <li><a href="#postprocess">Re-exposing renders</a></li>
+            <li><a href="#plugin">Other SLAM systems</a></li>
+            <li><a href="#format">Data format reference</a></li>
+            <li><a href="#faq">Troubleshooting</a></li>
+            <li><a href="#cite">Citation &amp; license</a></li>
+          </ol>
+        </nav>
+      </aside>
+
+      <main class="docs">
+        <h1>Getting started</h1>
+        <p>From a fresh machine to a tracked, reconstructed and re-exposed RawSLAM scene. If you only want to try the pipeline,
+          the 30-frame <code>kitchen</code> toy sequence shipped with the code runs in a few minutes; then move on to the full dataset.</p>
+        <div class="buttons" style="justify-content:flex-start">
+          <a class="btn btn-primary" data-link="code">Code on GitHub</a>
+          <a class="btn" data-link="dataset"><span aria-hidden="true">🤗</span> Dataset on Hugging Face</a>
+        </div>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="overview">What is released</h2>
+        <pre class="tree"><span class="c"># code repository</span>
+RawSLAM/
+├── slam.py                  <span class="c"># entry point: online HDR / LDR Gaussian SLAM</span>
+├── extract.py               <span class="c"># RAW (.dng) → 16-bit linear HDR + 8-bit LDR PNGs</span>
+├── render_post_train.py     <span class="c"># re-render keyframes of a finished run (16-bit + tone-mapped)</span>
+├── exposure_postmodif.py    <span class="c"># interactive exposure / white-balance / defocus demo</span>
+├── configs/rgbd/rawslam/    <span class="c"># per-scene configs for every experiment in the paper</span>
+├── configs/rgbd/tum/        <span class="c"># TUM RGB-D (LDR generalisation, Table 2)</span>
+├── gaussian_splatting/      <span class="c"># Gaussian model (log colour), renderer, losses</span>
+├── utils/                   <span class="c"># loaders, tracking/mapping, evaluation, tone mapping</span>
+├── submodules/              <span class="c"># CUDA rasteriser (16-bit alpha threshold), simple-knn</span>
+├── plug-in/                 <span class="c"># HDR module ported to SplaTAM, Gaussian SLAM, DROID-W</span>
+├── environment.yml
+└── Dockerfile</pre>
+        <p class="note-todo">Adjust this tree to the final public repository layout (e.g. where the SplaTAM / Gaussian SLAM / DROID-W forks and the toy sequence live).</p>
+        <p>The pipeline is a fork of <a href="https://github.com/muskie82/MonoGS" target="_blank" rel="noopener">MonoGS</a>. The changes described in the paper are concentrated in
+          <code>gaussian_splatting/scene/gaussian_model.py</code> (log colour parameterisation),
+          <code>utils/slam_utils.py</code> and <code>gaussian_splatting/utils/loss_utils.py</code> (Reinhard loss, gradient weighting),
+          <code>utils/slam_frontend.py</code> / <code>utils/slam_backend.py</code>, and <code>submodules/diff-gaussian-rasterization</code> (alpha threshold).</p>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="requirements">Requirements</h2>
+        <ul>
+          <li>Linux with an NVIDIA GPU and a driver supporting CUDA 11.6. Experiments in the paper ran on a Quadro RTX 5000 (compute capability 7.5).</li>
+          <li>Either Docker with the <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/" target="_blank" rel="noopener">NVIDIA Container Toolkit</a> (recommended), or Conda.</li>
+          <li>Python packages for downloading: <code>huggingface_hub</code> (provides the <code>hf</code> command).</li>
+        </ul>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="install">Installation</h2>
+        <div class="code-block">
+          <div class="code-head"><span>Clone (with submodules)</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre data-git-repo>git clone --recursive https://github.com/<org>/RawSLAM.git
+cd RawSLAM</pre>
+        </div>
+
+        <div class="tabs">
+          <div class="seg" role="tablist" aria-label="Installation method">
+            <button type="button" role="tab" aria-selected="true" aria-controls="tab-docker" id="t-docker">Docker (recommended)</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tab-conda" id="t-conda">Conda</button>
+          </div>
+          <div role="tabpanel" id="tab-docker" aria-labelledby="t-docker">
+            <div class="code-block">
+              <div class="code-head"><span>Docker</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre>docker build -t rawslam .
+docker run --gpus all --shm-size=8gb --net=host \
+  -e DISPLAY=$DISPLAY -e NVIDIA_DRIVER_CAPABILITIES=all \
+  -v /path/to/datasets:/workspace/RawSLAM/datasets \
+  rawslam</pre>
+            </div>
+            <p>Mount the folder that contains <code>rawslam/&lt;scene&gt;/</code> as <code>datasets/</code>. The Dockerfile sets
+              <code>TORCH_CUDA_ARCH_LIST</code> for compute capability 7.5; change it to match your GPU (e.g. 8.6 for RTX 30xx, 8.9 for RTX 40xx).</p>
+            <p class="note-todo">Check the container path (<code>/workspace/RawSLAM</code>) against the final Dockerfile's <code>WORKDIR</code>.</p>
+          </div>
+          <div role="tabpanel" id="tab-conda" aria-labelledby="t-conda" hidden>
+            <div class="code-block">
+              <div class="code-head"><span>Conda</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre>conda env create -f environment.yml
+conda activate MonoGS
+pip install submodules/diff-gaussian-rasterization
+pip install submodules/simple-knn
+pip install submodules/hist-rasterization</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="dataset">Download the dataset</h2>
+        <p>RawSLAM is hosted on Hugging Face. Download everything, or a single scene, into <code>datasets/rawslam/</code>:</p>
+        <div class="code-block">
+          <div class="code-head"><span>Hugging Face CLI</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre data-hf-repo>pip install -U huggingface_hub
+
+<span class="c"># one scene (e.g. kitchen)</span>
+hf download <org>/RawSLAM --repo-type dataset --include "kitchen/*" --local-dir datasets/rawslam
+
+<span class="c"># all ten scenes</span>
+hf download <org>/RawSLAM --repo-type dataset --local-dir datasets/rawslam</pre>
+        </div>
+        <p>With older versions of <code>huggingface_hub</code> the command is <code>huggingface-cli download</code> with the same arguments. From Python:</p>
+        <div class="code-block">
+          <div class="code-head"><span>Python</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre data-hf-repo>from huggingface_hub import snapshot_download
+
+snapshot_download(repo_id="<org>/RawSLAM", repo_type="dataset",
+                  allow_patterns=["kitchen/*"], local_dir="datasets/rawslam")</pre>
+        </div>
+        <p class="note-todo">Match these commands to how the scenes are packaged on Hugging Face (plain folders vs. one archive per scene; the paper says <code>extract.py</code> unzips the downloaded scene). Add the total download size per scene.</p>
+        <p>The ten scenes:</p>
+        <div class="table-wrap">
+          <table class="results">
+            <thead><tr><th>Scene</th><th>Frames</th><th>Trajectory (m)</th><th>Characteristics</th></tr></thead>
+            <tbody>
+              <tr><td><code>bottles</code></td><td>1937</td><td>16.09</td><td>Transparent objects</td></tr>
+              <tr><td><code>boxes</code></td><td>2025</td><td>18.20</td><td>Transparent objects</td></tr>
+              <tr><td><code>cabin</code></td><td>1679</td><td>17.63</td><td>Low texture &amp; bright spot light</td></tr>
+              <tr><td><code>candles</code></td><td>2100</td><td>11.36</td><td>Dark scene &amp; candle lights</td></tr>
+              <tr><td><code>christmas</code></td><td>1929</td><td>22.45</td><td>Artificial little lights</td></tr>
+              <tr><td><code>coat_rack</code></td><td>1911</td><td>15.66</td><td>High contrast</td></tr>
+              <tr><td><code>coffee</code></td><td>1916</td><td>23.85</td><td>High contrast &amp; reflections</td></tr>
+              <tr><td><code>kitchen</code></td><td>1805</td><td>33.20</td><td>Dark scene with backlighting</td></tr>
+              <tr><td><code>nerdy_robot</code></td><td>1723</td><td>28.82</td><td>Standard illumination</td></tr>
+              <tr><td><code>small_city</code></td><td>1581</td><td>18.82</td><td>Backlighting</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="extract">Extract the HDR and LDR streams</h2>
+        <p>Only RAW sensor data is distributed. <code>extract.py</code> decodes every frame listed in <code>groundtruth.txt</code> with
+          <a href="https://pypi.org/project/rawpy/" target="_blank" rel="noopener">rawpy</a> into two aligned streams that share demosaicing,
+          camera white balance and the camera-to-sRGB matrix, and differ only in tone curve and bit depth:</p>
+        <ul>
+          <li><span class="hdr">HDR</span>: linear (gamma 1.0), no auto-brightness, 16 bits per channel → <code>raw_linear_sRGB/&lt;frame&gt;.png</code></li>
+          <li><span class="ldr">LDR</span>: gamma 2.2, no auto-brightness, 8 bits per channel → <code>sRGB/&lt;frame&gt;.png</code></li>
+        </ul>
+        <div class="code-block">
+          <div class="code-head"><span>Extract one scene</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre>python extract.py --scene kitchen
+
+<span class="c"># 30-frame toy sequence shipped with the code (frames 1473–1502)</span>
+python extract.py --scene kitchen --toy True</pre>
+        </div>
+        <p>When it finishes, the script checks that every frame in <code>groundtruth.txt</code> was decoded and that the two streams are 16-bit and 8-bit, and lists any missing frame.
+          Other variants that are not used in the paper (non-linear HDR, or the demosaiced Bayer image without colour correction) can be produced by setting
+          <code>linear=False</code> or <code>green=True</code> inside <code>extract.py</code>.</p>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="run">Run RawSLAM</h2>
+        <div class="code-block">
+          <div class="code-head"><span>Track and map one scene</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre><span class="c"># Ours (HDR): 16-bit linear input</span>
+python slam.py --config configs/rgbd/rawslam/kitchen/kitchen_raw_l1reinhard_logexp_maxgradweight_ssimTrue.yaml --eval
+
+<span class="c"># Ours (LDR): same formulation on the 8-bit stream</span>
+python slam.py --config configs/rgbd/rawslam/kitchen/kitchen_l1reinhard_logexp_maxgradweight.yaml --eval</pre>
+        </div>
+        <p>Every row of the paper has its own config. For a scene <code>&lt;s&gt;</code> under <code>configs/rgbd/rawslam/&lt;s&gt;/</code>:</p>
+        <div class="table-wrap">
+          <table class="results">
+            <thead><tr><th>Paper row</th><th>Config file</th><th>Input</th></tr></thead>
+            <tbody>
+              <tr><td>MonoGS (LDR baseline)</td><td><code>&lt;s&gt;.yaml</code></td><td class="ldr">8-bit LDR</td></tr>
+              <tr><td>Ours (LDR)</td><td><code>&lt;s&gt;_l1reinhard_logexp_maxgradweight.yaml</code></td><td class="ldr">8-bit LDR</td></tr>
+              <tr><td>Vanilla HDR</td><td><code>&lt;s&gt;_raw_l1.yaml</code></td><td class="hdr">16-bit HDR</td></tr>
+              <tr><td>Ours (HDR)</td><td><code>&lt;s&gt;_raw_l1reinhard_logexp_maxgradweight_ssimTrue.yaml</code></td><td class="hdr">16-bit HDR</td></tr>
+              <tr><td>Native-resolution segments (Fig. 1)</td><td><code>&lt;s&gt;_*_short.yaml</code></td><td>both</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-todo">Check these names against the public repository. The MonoGS baseline config is <code>&lt;s&gt;.yaml</code> (only <code>candles</code> also has <code>candles_srgb_l1.yaml</code>).
+          The “MonoGS + HDR module” row of Table 3 (raw, plain L1, log-exp; ablation row 2) has a config only for bottles (<code>bottles_raw_l1_logexp.yaml</code>); add one per scene and list it here.</p>
+        <p>The remaining files in each folder are the ablation variants (Table 4 and the supplementary). Hyper-parameters are shared across scenes through
+          <code>configs/rgbd/rawslam/base_config.yaml</code>. To run without Weights &amp; Biases, set <code>Results.use_wandb: False</code> or export <code>WANDB_MODE=disabled</code>.</p>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="outputs">Outputs &amp; evaluation</h2>
+        <p>Each run writes to <code>results/datasets_rawslam/&lt;scene&gt;/&lt;scene&gt;_&lt;variant&gt;/</code> (a numeric suffix is added for repeated runs):</p>
+        <pre class="tree">&lt;run&gt;/
+├── config.yml                    <span class="c"># fully resolved configuration</span>
+├── ate_rmse.txt                  <span class="c"># ATE RMSE (m)</span>
+├── plot/stats_final.json         <span class="c"># trajectory statistics</span>
+├── plot/trj_final.json           <span class="c"># keyframe ids, estimated and ground-truth poses</span>
+├── psnr/after_opt/final_result.json  <span class="c"># PSNR, SSIM, LPIPS (+ PSNR-µ for HDR)</span>
+└── point_cloud/final/point_cloud.ply <span class="c"># final Gaussian map</span></pre>
+        <ul>
+          <li><b>Tracking</b>: ATE RMSE after SE(3) alignment of the estimated keyframe trajectory (evo).</li>
+          <li><b>Rendering</b>: every 5th non-keyframe is held out. HDR renders and ground truth are tone-mapped (97th-percentile white level, clip, sRGB curve; <code>utils/raw_tonemap.py</code>) before PSNR / SSIM / LPIPS.
+            PSNR-µ (µ = 5000) is computed on linear radiance.</li>
+          <li><b>Depth</b>: mean L1 on pixels with valid depth and rendered opacity above 0.95.</li>
+          <li>A run counts as failed if tracking crashes or the final ATE exceeds 2.5 m.</li>
+        </ul>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="postprocess">Re-exposing renders</h2>
+        <p>Because the HDR map stores linear radiance, its renders can be re-exposed and white-balanced after capture.</p>
+        <div class="code-block">
+          <div class="code-head"><span>Post-processing</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre><span class="c"># 1. re-render keyframes of finished runs: 16-bit linear PNGs + tone-mapped sRGB</span>
+python render_post_train.py
+
+<span class="c"># 2. interactive exposure / white balance / background blur on an LDR and an HDR render</span>
+python exposure_postmodif.py</pre>
+        </div>
+        <p>Both scripts read their run folders and frame number from the variables at the top of the file. The <a href="index.html#overview">project page</a> has an interactive version of the exposure and white-balance demo on the fly-through videos.</p>
+        <p class="note-todo">Consider turning these hard-coded paths into command-line arguments before the public release.</p>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="plugin">Other SLAM systems</h2>
+        <p>The HDR module needs three self-contained changes in a host system: log-space colour features decoded with <code>exp</code>, the Reinhard-compressed photometric loss
+          (optionally gradient-weighted during tracking), and an alpha threshold chosen by bit depth (1/255 or 1/65535). Each port also gets a 16-bit loader
+          (validated as <code>uint16</code>, normalised by 65535) behind a single <code>raw</code> config flag, and 16-bit render saving.</p>
+        <div class="tabs">
+          <div class="seg" role="tablist" aria-label="Host system">
+            <button type="button" role="tab" aria-selected="true" aria-controls="p-splatam" id="tp-splatam">SplaTAM</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="p-gslam" id="tp-gslam">Gaussian SLAM</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="p-droid" id="tp-droid">DROID-W</button>
+          </div>
+          <div role="tabpanel" id="p-splatam" aria-labelledby="tp-splatam">
+            <div class="code-block"><div class="code-head"><span>SplaTAM</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre>docker build -t rawslam-splatam .
+<span class="c"># inside the container</span>
+python3 -m venv venv &amp;&amp; source venv/bin/activate
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+pip install --no-build-isolation gaussian_rasterization_hdr
+pip install -r venv_requirements.txt
+python scripts/splatam.py configs/rawslam/kitchen_raw_logexp.py</pre></div>
+          </div>
+          <div role="tabpanel" id="p-gslam" aria-labelledby="tp-gslam" hidden>
+            <div class="code-block"><div class="code-head"><span>Gaussian SLAM</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre>docker build -t rawslam-gslam .
+<span class="c"># inside the container</span>
+export CC=/usr/bin/gcc CXX=/usr/bin/g++ NVCC_PREPEND_FLAGS='-ccbin /usr/bin/gcc'
+python -m pip install --no-build-isolation GaussianSLAM/gaussian_rasterizer_hdr
+python run_slam.py configs/RawSLAM/kitchen/kitchen_raw_logexp.yaml</pre></div>
+          </div>
+          <div role="tabpanel" id="p-droid" aria-labelledby="tp-droid" hidden>
+            <div class="code-block"><div class="code-head"><span>DROID-W</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre>docker build -t rawslam-droidw .
+python run.py configs/rawslam/kitchen/kitchen_raw_l1_logexp.yaml</pre></div>
+          </div>
+        </div>
+        <p>Run each <code>docker run</code> as in the main pipeline, mounting your <code>datasets/</code> folder. Set <code>wandb.enable: False</code> in these configs to disable logging.</p>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="format">Data format reference</h2>
+        <h3><code>groundtruth.txt</code></h3>
+        <p>One line per frame with a valid mocap association (after a header line):</p>
+        <div class="code-block"><div class="code-head"><span>columns</span></div>
+<pre>frame_id  timestamp_ms  x  y  z  rot_x  rot_y  rot_z</pre></div>
+        <ul>
+          <li>Translation in metres, rotation as XYZ Euler angles in degrees, both on the clock zeroed at the synchronisation event.</li>
+          <li><code>frame_id</code> is the capture frame number and names the files in <code>raw/</code>, <code>depth/</code> and <code>imu/</code>; it does not start at 0.</li>
+        </ul>
+        <h3>Other files</h3>
+        <ul>
+          <li><code>imu/&lt;frame&gt;.npy</code>: 7-D vector (relative time offset, 3-axis accelerometer, 3-axis gyroscope) captured within the frame's exposure window.</li>
+          <li><code>depth/</code>: depth aligned to the colour frame; metric depth = value / <code>depth_scale</code> (1000 in <code>my_dataset.yaml</code>, i.e. millimetres).</li>
+          <li><code>my_dataset.yaml</code>: RealSense factory intrinsics (fx, fy, cx, cy, distortion) and depth scale.</li>
+          <li>HDR PNGs are normalised by 65535 and LDR PNGs by 255 at load time; no per-frame exposure normalisation is applied.</li>
+        </ul>
+        <p class="note-todo">Optional, but useful to dataset users: say that the <code>.dng</code> files are raw 16-bit Bayer buffers (1920×1080) without EXIF metadata, so generic RAW viewers may not open them and <code>extract.py</code> / rawpy is the supported path, and state the effective bit depth of the sensor data. Also confirm the IMU units.</p>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="faq">Troubleshooting</h2>
+        <ul>
+          <li><b>CUDA build errors or “no kernel image is available”.</b> Set <code>TORCH_CUDA_ARCH_LIST</code> to your GPU's compute capability before building the rasteriser.</li>
+          <li><b>HDR images or renders look almost black.</b> They are linear radiance. Tone-map them for viewing with <code>utils/raw_tonemap.py</code> (<code>raw2normal</code>), or apply a gamma of 1/2.2.</li>
+          <li><b>“File not found” for frames.</b> Run <code>extract.py</code> first; scenes must be under <code>datasets/rawslam/&lt;scene&gt;/</code> as referenced by <code>Dataset.dataset_path</code>.</li>
+          <li><b>Out of GPU memory.</b> Lower the processing resolution in the <code>Dataset.Resize</code> block of the config.</li>
+        </ul>
+
+        <!-- ------------------------------------------------------------ -->
+        <h2 id="cite">Citation &amp; license</h2>
+        <div class="code-block">
+          <div class="code-head"><span>BibTeX</span><button type="button" class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button></div>
+<pre>@inproceedings{orozco2027rawslam,
+  title     = {{RawSLAM}: Online {HDR} Gaussian {SLAM} from Linear Radiance},
+  author    = {Orozco Gonz{\'a}lez, Marina and Merino, Luis},
+  booktitle = {International Conference on 3D Vision (3DV)},
+  year      = {2027}
+}</pre>
+        </div>
+        <p>The code builds on MonoGS and 3D Gaussian Splatting and keeps their original licenses; the SplaTAM, Gaussian SLAM and DROID-W forks keep theirs.</p>
+        <p class="note-todo">State the dataset license here (e.g. CC BY-NC 4.0) and on the Hugging Face dataset card.</p>
+      </main>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="margin:0;padding:0;border:0">
+        <span>© 2026 Service Robotics Lab, Universidad Pablo de Olavide</span>
+        <a href="index.html">← Back to the project page</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="static/js/config.js"></script>
+  <script src="static/js/main.js"></script>
+</body>
+</html>
